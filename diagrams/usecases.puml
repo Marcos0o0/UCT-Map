@@ -1,0 +1,74 @@
+@startuml Diagrama_Casos_Uso_Mapa_UC_Temuco
+
+!define RECTANGLE
+skinparam backgroundColor #FEFEFE
+skinparam actorBackgroundColor #E8F4F8
+skinparam usecaseBackgroundColor #E3F2FD
+skinparam packageBackgroundColor #F5F5F5
+skinparam shadowing false
+left to right direction
+
+actor "Usuario (Estudiante/Visitante)" as Usuario
+actor "Equipo de Desarrollo" as DevTeam
+
+rectangle "Sistema Mapa Interactivo UC Temuco" {
+  
+  ' --- Casos de uso de visualización ---
+  usecase "Ver Mapa General" as UC01
+  usecase "Cambiar Vista\n(2D / 360°)" as UC02
+  usecase "Visualizar Edificios y Zonas" as UC03
+  usecase "Explorar Vista Panorámica\n(360° de edificios)" as UC04
+
+  ' --- Casos de uso de búsqueda ---
+  usecase "Buscar Edificio o Sala" as UC05
+  usecase "Ver Detalles del Edificio" as UC06
+  usecase "Filtrar por Tipo de Lugar\n(Facultad, Servicio, Piso)" as UC07
+
+  ' --- Casos de uso de navegación ---
+  usecase "Obtener Ruta dentro del Campus" as UC08
+
+  ' --- Casos de uso de mantenimiento (interno del equipo) ---
+  usecase "Actualizar Información del Mapa" as UC09
+  usecase "Agregar Nuevos Puntos de Interés" as UC10
+  usecase "Optimizar Recursos Visuales (360°, imágenes)" as UC11
+}
+
+' --- Relaciones de actores con casos de uso ---
+Usuario --> UC01
+Usuario --> UC02
+Usuario --> UC03
+Usuario --> UC04
+Usuario --> UC05
+Usuario --> UC06
+Usuario --> UC07
+Usuario --> UC08
+
+DevTeam --> UC09
+DevTeam --> UC10
+DevTeam --> UC11
+
+' --- Relaciones entre casos de uso ---
+UC05 .> UC06 : <<include>>
+UC01 .> UC02 : <<extend>>
+UC03 .> UC04 : <<extend>>
+UC07 .> UC05 : <<include>>
+UC08 .> UC05 : <<include>>
+
+' --- Notas explicativas ---
+note right of UC02
+  Permite alternar entre vista 2D
+  y vista panorámica 360°.
+end note
+
+note right of UC08
+  Muestra ruta visual y orientativa
+  entre ubicaciones del campus.
+end note
+
+note right of DevTeam
+  Equipo encargado del desarrollo,
+  mantenimiento visual y actualización
+  del mapa interactivo.
+end note
+
+@enduml

@@ -1,0 +1,179 @@
+@startuml Diagrama_Clases_Mapa_Interactivo_UC_Temuco
+
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam class {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+  ArrowColor #1565C0
+}
+
+' ======================
+' CLASES DE USUARIO
+' ======================
+abstract class Usuario {
+  - id : int
+  - nombre : String
+  - email : String
+  - contraseña : String
+  - tipo : TipoUsuario
+  --
+  + iniciarSesion() : boolean
+  + cerrarSesion() : void
+  + actualizarPerfil() : void
+}
+
+class Estudiante {
+  - carrera : String
+  - anio : int
+  --
+  + buscarSala() : List<Sala>
+}
+
+class Funcionario {
+  - cargo : String
+  - departamento : String
+  --
+  + buscarOficina() : Sala
+}
+
+class Administrador {
+  - permisos : String
+  --
+  + agregarEdificio(edificio : Edificio) : void
+  + modificarEdificio(id : int, datos : Map) : void
+  + eliminarEdificio(id : int) : boolean
+  + gestionarServicios() : void
+}
+
+Usuario <|-- Estudiante
+Usuario <|-- Funcionario
+Usuario <|-- Administrador
+
+' ======================
+' CLASES DEL SISTEMA
+' ======================
+class Mapa {
+  - idMapa : int
+  - campus : String
+  - edificios : List<Edificio>
+  --
+  + mostrarMapa() : void
+  + buscarEdificio(nombre : String) : Edificio
+  + filtrarServicios(tipo : TipoServicio) : List<Servicio>
+}
+
+class Edificio {
+  - idEdificio : int
+  - nombre : String
+  - descripcion : String
+  - ubicacion : Ubicacion
+  - imagenUrl : String
+  --
+  + listarSalas() : List<Sala>
+  + listarServicios() : List<Servicio>
+}
+
+class Sala {
+  - idSala : int
+  - numero : String
+  - tipo : TipoSala
+  - piso : int
+  - capacidad : int
+  --
+  + obtenerInformacion() : Map
+}
+
+class Servicio {
+  - idServicio : int
+  - nombre : String
+  - tipo : TipoServicio
+  - horario : String
+  - ubicacion : Ubicacion
+  --
+  + obtenerDetalles() : Map
+}
+
+class VistaInteractiva {
+  - vistaActual : TipoVista
+  - nivelZoom : int
+  --
+  + cambiarVista(tipo : TipoVista) : void
+  + aplicarZoom(nivel : int) : void
+  + renderizar() : void
+}
+
+class Ubicacion {
+  - latitud : double
+  - longitud : double
+  - referencia : String
+  --
+  + obtenerCoordenadas() : Tuple<double, double>
+  + calcularDistancia(otra : Ubicacion) : double
+}
+
+' ======================
+' ENUMS
+' ======================
+enum TipoUsuario {
+  ESTUDIANTE
+  FUNCIONARIO
+  ADMINISTRADOR
+}
+
+enum TipoSala {
+  AULA
+  LABORATORIO
+  OFICINA
+  AUDITORIO
+}
+
+enum TipoServicio {
+  CAFETERIA
+  BIBLIOTECA
+  BAÑO
+  FOTOCOPIADORA
+  ENFERMERIA
+}
+
+enum TipoVista {
+  VISTA_2D
+  VISTA_3D
+  VISTA_360
+}
+
+' ======================
+' RELACIONES
+' ======================
+Mapa o-- "1..*" Edificio
+Edificio *-- "0..*" Sala
+Edificio *-- "0..*" Servicio
+
+Mapa --> VistaInteractiva : usa
+Edificio --> Ubicacion
+Sala --> Ubicacion
+Servicio --> Ubicacion
+
+Usuario --> Mapa : interactua
+VistaInteractiva --> TipoVista
+Usuario --> TipoUsuario
+Sala --> TipoSala
+Servicio --> TipoServicio
+
+note right of Mapa
+  Clase central que maneja
+  la interacción con el mapa
+  y la búsqueda de edificios.
+end note
+
+note top of Usuario
+  Base para todos los tipos
+  de usuarios del sistema.
+end note
+
+note bottom of VistaInteractiva
+  Controla la visualización
+  2D, 3D y 360° del campus.
+end note
+
+@enduml
